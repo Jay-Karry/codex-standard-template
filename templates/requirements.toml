@@ -1,0 +1,8 @@
+ [dependencies]
+ # 项目关键依赖说明
+
+ [constraints]
+ # 环境、版本、策略约束
+
+ [environment]
+ # 运行环境要求

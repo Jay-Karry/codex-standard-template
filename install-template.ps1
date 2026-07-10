@@ -1,0 +1,67 @@
+﻿ param(
+     [string]$WorkspacePath = "$env:USERPROFILE\Workspace",
+     [switch]$InstallGlobal
+ )
+
+ $templateDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+ $workspace = $WorkspacePath
+
+ if ([string]::IsNullOrWhiteSpace($workspace)) {
+     $workspace = "$env:USERPROFILE\Workspace"
+ }
+
+ Write-Host "Installing Codex standard template to: $workspace" -ForegroundColor Cyan
+
+ if (-not (Test-Path $workspace)) {
+     New-Item -ItemType Directory -Path $workspace -Force | Out-Null
+ }
+
+ # Copy core scripts
+ Copy-Item -Path "$templateDir\codex-new.cmd" -Destination "$workspace\codex-new.cmd" -Force
+ Copy-Item -Path "$templateDir\new-project.ps1" -Destination "$workspace\new-project.ps1" -Force
+ Copy-Item -Path "$templateDir\codex-remove.cmd" -Destination "$workspace\codex-remove.cmd" -Force
+Copy-Item -Path "$templateDir\codex-remove.ps1" -Destination "$workspace\codex-remove.ps1" -Force
+Copy-Item -Path "$templateDir\setup-global-codex-new.cmd" -Destination "$workspace\setup-global-codex-new.cmd" -Force
+
+ # Create root AGENTS.md
+ $rootAgents = "$workspace\AGENTS.md"
+ if (-not (Test-Path $rootAgents)) {
+     Copy-Item -Path "$templateDir\AGENTS-root.md" -Destination $rootAgents -Force
+ }
+
+ # Path replacements
+ $oldWorkspace = "C:\Users\Administrator\Workspace"
+ $oldBin = "C:\Users\Administrator\bin"
+ $newBin = "$env:USERPROFILE\bin"
+
+ $filesToPatch = @(
+    "$workspace\codex-remove.cmd",
+    "$workspace\codex-remove.ps1",
+     "$workspace\codex-new.cmd",
+     "$workspace\new-project.ps1",
+     "$workspace\setup-global-codex-new.cmd",
+     $rootAgents
+ )
+
+ foreach ($file in $filesToPatch) {
+     $content = Get-Content -Path $file -Raw
+     # Single backslash variants
+     $content = $content.Replace($oldWorkspace, $workspace)
+     $content = $content.Replace($oldBin, $newBin)
+     # Double backslash variants (for TOML/escaped paths)
+     $content = $content.Replace($oldWorkspace.Replace("\", "\\"), $workspace.Replace("\", "\\"))
+     $content = $content.Replace($oldBin.Replace("\", "\\"), $newBin.Replace("\", "\\"))
+     $content | Set-Content -Path $file -Encoding UTF8 -NoNewline
+ }
+
+ Write-Host "Installed successfully to $workspace" -ForegroundColor Green
+
+ if ($InstallGlobal) {
+     Write-Host "Installing global codex-new command..." -ForegroundColor Cyan
+     & "$workspace\setup-global-codex-new.cmd"
+ }
+
+ Write-Host ""
+ Write-Host "Next steps:" -ForegroundColor Cyan
+ Write-Host "  cd $workspace" -ForegroundColor White
+ Write-Host "  codex-new web blog" -ForegroundColor White

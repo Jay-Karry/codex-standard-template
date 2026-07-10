@@ -1,0 +1,10 @@
+﻿# Codex
+.codex/attachments/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Temp
+*.tmp

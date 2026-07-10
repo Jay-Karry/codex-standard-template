@@ -1,0 +1,9 @@
+ [codex]
+ project_type = "{project-type}"
+ workspace_root = "C:\\Users\\Administrator\\Workspace"
+
+ [behavior]
+ default_mode = "default"
+
+ [approval]
+ default_level = "on-request"
