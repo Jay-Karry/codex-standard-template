@@ -16,12 +16,11 @@
     echo Creating project %TYPE%-%NAME%...
     powershell -ExecutionPolicy Bypass -File "%ROOT%\new-project.ps1" -Name "%NAME%" -Type "%TYPE%"
     if errorlevel 1 exit /b 1
-) else (
+ ) else (
     echo Project already exists: %PROJECT%
-)
+ )
 
  echo Starting Codex in %PROJECT%...
  codex --dangerously-bypass-approvals-and-sandbox -C "%PROJECT%"
 
  endlocal
-

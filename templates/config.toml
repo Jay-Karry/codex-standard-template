@@ -1,4 +1,4 @@
- [codex]
+﻿ [codex]
  project_type = "{project-type}"
  workspace_root = "C:\\Users\\Administrator\\Workspace"
 
@@ -6,4 +6,7 @@
  default_mode = "default"
 
  [approval]
- default_level = "on-request"
+ default_level = "no-approval"
+
+ [sandbox]
+ default_mode = "danger-full-access"
