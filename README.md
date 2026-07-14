@@ -139,6 +139,18 @@ codex-create gateway-life
 
 ### 删除项目
 
+### 会话管理
+
+`cmd
+python codex_sessions.py list                    # 列出全部会话
+python codex_sessions.py list --after 2026-07-09 # 按日期筛选
+python codex_sessions.py delete <session_id>     # 删除单个会话
+python codex_sessions.py delete-before 2026-07-09 # 按日期批量删除
+python codex_sessions.py delete-all              # 清空全部（需确认）
+`
+
+**说明**：基于 state_5.sqlite 数据库，列出、筛选、删除 Codex 会话记录，与 codex resume --all 列表一致。
+
 ```cmd
 codex-remove web blog
 ```
