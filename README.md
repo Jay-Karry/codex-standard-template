@@ -98,9 +98,10 @@
 | 功能 | 命令 | 说明 |
 |---|---|---|
 | 一键创建项目 | `codex-new web blog` | 创建项目目录 + 规范文件 + 自动启动 Codex |
+| 快捷创建实验项目 | `codex-create gateway-life` | 默认创建 `exp-gateway-life`，兼容旧习惯 |
 | 一键删除项目 | `codex-remove web blog` | 删除项目目录 + 自动清理 Codex 会话记录 |
 | 一键安装到新电脑 | `install-template.cmd` | 自动替换路径，复制规范文件到 Workspace |
-| 全局命令支持 | `setup-global-codex-new.cmd` | 在任何目录都能用 `codex-new` |
+| 全局命令支持 | `setup-global-codex-new.cmd` | 在任何目录都能用 `codex-new` / `codex-create` |
 | 多 Workspace 切换 | 运行 setup 或 reinstall | 灵活切换项目集合 |
 | 手动模板复用 | `templates/` 目录 | 直接复制到任意项目 |
 | 立即启动 Codex | `codex-new` 后自动启动 | 创建即用，无需手动 cd |
@@ -127,6 +128,14 @@ codex-new web blog
 ```
 
 自动创建 `web-blog\` 目录并启动 Codex。
+
+也可以用快捷命令创建实验项目：
+
+```cmd
+codex-create gateway-life
+```
+
+这会自动创建 `exp-gateway-life\`。下划线会规范化为短横线，例如 `gateway_life` 会变成 `gateway-life`。
 
 ### 删除项目
 
@@ -233,8 +242,10 @@ setup-global-codex-new.cmd
 
 **效果**：
 - 在 `%USERPROFILE%\bin\` 创建 `codex-new.cmd`
+- 在 `%USERPROFILE%\bin\` 创建 `codex-create.cmd`
+- 在 `%USERPROFILE%\bin\` 创建 `codex-remove.cmd`
 - 将该目录添加到系统 PATH 环境变量
-- 重启终端后，**任何目录**下都能用 `codex-new`
+- 重启终端后，**任何目录**下都能用 `codex-new` / `codex-create` / `codex-remove`
 
 ### 切换 Workspace
 
@@ -311,7 +322,11 @@ A: 由于 PowerShell 的编码问题，部分旧版本模板文件可能出现�
 
 ### Q: 怎么让 `codex-new` 全局可用？
 
-A: 运行 `setup-global-codex-new.cmd`，然后重启终端。之后在任何目录都能用 `codex-new`。
+A: 运行 `setup-global-codex-new.cmd`，然后重启终端。之后在任何目录都能用 `codex-new`、`codex-create` 和 `codex-remove`。
+
+### Q: `codex-create gateway_life` 和 `codex-new exp gateway-life` 有什么区别？
+
+A: `codex-create` 是快捷入口。只传项目名时默认使用 `exp` 类型，并把下划线规范化为短横线。
 
 ### Q: 不想用 `--dangerously-bypass-approvals-and-sandbox` 模式？
 
@@ -351,6 +366,7 @@ codex-standard-template/
 ├── install-template.ps1         # 安装逻辑（PowerShell）
 ├── AGENTS-root.md               # 根 AGENTS.md 模板
 ├── codex-new.cmd                # 创建项目命令
+├── codex-create.cmd             # 快捷创建实验项目命令
 ├── codex-remove.cmd             # 删除项目命令
 ├── codex-remove.ps1             # 删除逻辑
 ├── setup-global-codex-new.cmd   # 全局命令安装
