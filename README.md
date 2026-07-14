@@ -97,8 +97,8 @@
 
 | 功能 | 命令 | 说明 |
 |---|---|---|
-| 一键创建项目 | `codex-new web blog` | 创建项目目录 + 规范文件 + 自动启动 Codex |
-| 快捷创建实验项目 | `codex-create gateway-life` | 默认创建 `exp-gateway-life`，兼容旧习惯 |
+| 立即启动 Codex | `codex-new` 后自动启动 | 创建即用，无需手动 cd |
+| 会话管理 | `python codex_sessions.py list` | 列出、筛选、删除 Codex 会话 |
 | 一键删除项目 | `codex-remove web blog` | 删除项目目录 + 自动清理 Codex 会话记录 |
 | 一键安装到新电脑 | `install-template.cmd` | 自动替换路径，复制规范文件到 Workspace |
 | 全局命令支持 | `setup-global-codex-new.cmd` | 在任何目录都能用 `codex-new` / `codex-create` |
@@ -357,8 +357,8 @@ A: 确保：
 
 ---
 
-## 📦 包目录结构
-
+├── codex-remove.cmd             # 删除项目命令
+├── codex_sessions.py            # 会话管理工具
 ```
 codex-standard-template/
 ├── README.md                    # 本文档

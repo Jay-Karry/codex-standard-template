@@ -19,6 +19,7 @@ if (-not (Test-Path $workspace)) {
 # Copy core scripts
 Copy-Item -Path "$templateDir\codex-new.cmd" -Destination "$workspace\codex-new.cmd" -Force
 Copy-Item -Path "$templateDir\codex-create.cmd" -Destination "$workspace\codex-create.cmd" -Force
+Copy-Item -Path "$templateDir\codex_sessions.py" -Destination "$workspace\codex_sessions.py" -Force
 Copy-Item -Path "$templateDir\new-project.ps1" -Destination "$workspace\new-project.ps1" -Force
 Copy-Item -Path "$templateDir\codex-remove.cmd" -Destination "$workspace\codex-remove.cmd" -Force
 Copy-Item -Path "$templateDir\codex-remove.ps1" -Destination "$workspace\codex-remove.ps1" -Force
@@ -51,6 +52,7 @@ $filesToPatch = @(
     "$workspace\codex-remove.ps1",
     "$workspace\codex-new.cmd",
     "$workspace\codex-create.cmd",
+    "$workspace\codex_sessions.py",
     "$workspace\new-project.ps1",
     "$workspace\setup-global-codex-new.cmd",
     $rootAgents
@@ -85,3 +87,4 @@ Write-Host "Next steps:" -ForegroundColor Cyan
 Write-Host "  cd $workspace" -ForegroundColor White
 Write-Host "  codex-new web blog" -ForegroundColor White
 Write-Host "  codex-create gateway-life" -ForegroundColor White
+Write-Host "  python codex_sessions.py list" -ForegroundColor White
