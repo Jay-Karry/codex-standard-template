@@ -1,5 +1,5 @@
-#!/usr/bin/env python3
-"""Codex Session Manager - List, filter, and delete Codex sessions."""
+﻿#!/usr/bin/env python3
+"""Codex Session Manager — List, filter, and delete Codex sessions."""
 
 import json
 import os
@@ -9,7 +9,7 @@ import datetime
 import sqlite3
 
 
-CODEX_DIR = r"C:\Users\Administrator\.codex"
+CODEX_DIR = os.path.join(os.environ.get("USERPROFILE", "C:\\Users\\Administrator"), ".codex")
 STATE_DB = os.path.join(CODEX_DIR, "state_5.sqlite")
 SESSIONS_DIR = os.path.join(CODEX_DIR, "sessions")
 ARCHIVED_DIR = os.path.join(CODEX_DIR, "archived_sessions")
@@ -25,25 +25,37 @@ def ts_to_iso(val):
     return dt.isoformat()
 
 
+def trunc(text, width):
+    if not text:
+        return ""
+    text = str(text)
+    return text[:width-1] + "…" if len(text) > width else text
+
+
 def load_threads_from_db():
     threads = []
     if not os.path.exists(STATE_DB):
         return threads
     conn = sqlite3.connect(STATE_DB)
     c = conn.cursor()
-    c.execute("SELECT id, title, created_at, updated_at, source, model_provider, cwd, sandbox_policy, approval_mode, archived FROM threads ORDER BY updated_at DESC")
-    rows = c.fetchall()
+    try:
+        c.execute("SELECT id, title, created_at, updated_at, source, model_provider, cwd, sandbox_policy, approval_mode, archived FROM threads ORDER BY updated_at DESC")
+        rows = c.fetchall()
+    except sqlite3.OperationalError:
+        # fallback: some columns may be missing
+        c.execute("SELECT id, title, created_at, updated_at FROM threads ORDER BY updated_at DESC")
+        rows = [(r[0], r[1], r[2], r[3], "", "", "", "", "", 0) for r in c.fetchall()]
     for row in rows:
         tid = row[0]
         title = row[1] or ""
         created_at = row[2]
         updated_at = row[3]
-        source = row[4]
-        provider = row[5]
-        cwd = row[6] or ""
-        sandbox = row[7]
-        approval = row[8]
-        archived = row[9]
+        source = row[4] if len(row) > 4 else ""
+        provider = row[5] if len(row) > 5 else ""
+        cwd = row[6] if len(row) > 6 and row[6] else ""
+        sandbox = row[7] if len(row) > 7 and row[7] else ""
+        approval = row[8] if len(row) > 8 and row[8] else ""
+        archived = row[9] if len(row) > 9 else 0
         threads.append({
             "id": tid,
             "title": title,
@@ -80,7 +92,7 @@ def delete_session(session_id):
         if os.path.exists(fp):
             os.remove(fp)
             deleted += 1
-            print("Deleted file: " + fp)
+            print("  Deleted file: " + fp)
     if os.path.exists(STATE_DB):
         conn = sqlite3.connect(STATE_DB)
         c = conn.cursor()
@@ -113,44 +125,46 @@ def list_threads(filter_date=None):
     if filter_date:
         threads = [t for t in threads if t.get("updated_at", "")[:10] >= filter_date]
     total = len(threads)
-    print("Total threads: " + str(total))
+    print("Total sessions: " + str(total))
     print()
-    header = "{:>4}  {:>12}  {:>8}  {:>36}  {:<8}  {:<8}  {:<8}  {}".format(
-        "#", "Date", "Time", "Session ID", "Archived", "Source", "Provider", "Title")
+
+    # Column layout — fits standard 80-col terminal
+    fmt = "{:>3}  {:>10}  {:>8}  {:>8}  {:<5}  {:<7}  {:<40}  {}"
+    sep = "-" * 79
+    header = fmt.format("#", "Date", "Time", "Sandbox", "Approval", "Source", "CWD", "Title")
     print(header)
-    print("-" * len(header))
+    print(sep)
     idx = 1
     for t in threads:
         ts = t.get("updated_at", "")
         dp = ts[0:10] if len(ts) >= 10 else ts
         tp = ts[11:19] if len(ts) >= 19 else ""
-        tid = t.get("id", "")
-        title = (t.get("title", "") or "")[:60]
-        archived = "Y" if t.get("archived") else "N"
-        source = t.get("source", "")
-        provider = t.get("provider", "")
-        row = "{:>4}  {:>12}  {:>8}  {:>36}  {:<8}  {:<8}  {:<8}  {}".format(
-            idx, dp, tp, tid[:36], archived, source, provider, title)
+        sandbox = trunc(t.get("sandbox_policy", ""), 8)
+        approval = trunc(t.get("approval_mode", ""), 5)
+        source = trunc(t.get("source", ""), 7)
+        cwd = trunc(t.get("cwd", ""), 40)
+        title = trunc(t.get("title", ""), 50)
+        row = fmt.format(idx, dp, tp, sandbox, approval, source, cwd, title)
         print(row)
         idx = idx + 1
 
 
 def show_help():
-    print("Codex Session Manager (SQLite-backed)")
-    print("=====================================")
+    print("Codex Session Manager")
+    print("=====================")
     print()
     print("Usage:")
-    print("  python codex_sessions.py list [--after YYYY-MM-DD]       List all sessions")
-    print("  python codex_sessions.py delete SESSION_ID               Delete one session")
-    print("  python codex_sessions.py delete-before YYYY-MM-DD        Delete all before date")
-    print("  python codex_sessions.py delete-all                      Delete all sessions")
+    print("  codex-session list [--after YYYY-MM-DD]       List sessions with CWD/sandbox/approval info")
+    print("  codex-session delete SESSION_ID               Delete one session")
+    print("  codex-session delete-before YYYY-MM-DD        Delete sessions before date")
+    print("  codex-session delete-all                      Delete all sessions (with confirmation)")
     print()
     print("Examples:")
-    print("  python codex_sessions.py list                              # show all")
-    print("  python codex_sessions.py list --after 2026-07-09           # show since July 9")
-    print("  python codex_sessions.py delete 019f40d0-a300-79b0-bdf6   # delete one")
-    print("  python codex_sessions.py delete-before 2026-07-09          # delete before July 9")
-    print("  python codex_sessions.py delete-all                        # delete everything")
+    print("  codex-session list                              # show all sessions")
+    print("  codex-session list --after 2026-07-09           # show since July 9")
+    print("  codex-session delete 019f40d0-a300-79b0-bdf6   # delete one session by ID")
+    print("  codex-session delete-before 2026-07-09          # delete sessions before July 9")
+    print("  codex-session delete-all                        # delete everything")
 
 
 if __name__ == "__main__":
@@ -167,14 +181,14 @@ if __name__ == "__main__":
         list_threads(filter_date)
     elif cmd == "delete":
         if len(sys.argv) < 3:
-            print("Usage: python codex_sessions.py delete SESSION_ID")
+            print("Usage: codex-session delete SESSION_ID")
             sys.exit(1)
         sid = sys.argv[2]
         count = delete_session(sid)
         print("Deleted " + str(count) + " file(s) for session: " + sid)
     elif cmd == "delete-before":
         if len(sys.argv) < 3:
-            print("Usage: python codex_sessions.py delete-before YYYY-MM-DD")
+            print("Usage: codex-session delete-before YYYY-MM-DD")
             sys.exit(1)
         cutoff = sys.argv[2] + "T00:00:00"
         deleted = delete_by_date_cutoff(cutoff)

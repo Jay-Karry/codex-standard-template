@@ -23,6 +23,12 @@ if errorlevel 1 (
     exit /b 1
 )
 
+copy "C:\Users\Administrator\Workspace\codex-session.cmd" "%BIN_DIR%\codex-session.cmd" >nul
+if errorlevel 1 (
+    echo Failed to copy codex-session.cmd
+    exit /b 1
+)
+
 for /f "tokens=2*" %%a in ('reg query HKCU\Environment /v PATH 2^>nul') do set CURRENT_PATH=%%b
 
 echo %CURRENT_PATH% | find /i "%BIN_DIR%" >nul
@@ -34,10 +40,12 @@ if errorlevel 1 (
 )
 
 echo.
-echo Global commands installed: codex-new, codex-create, and codex-remove
-echo Example: codex-new exp gateway-life
-echo Example: codex-create gateway-life
+echo Global commands installed:
+echo   codex-new ^<type^> ^<name^>    - Create project and start Codex
+echo   codex-create ^<name^>          - Quick create (default exp type)
+echo   codex-remove ^<type^> ^<name^>  - Delete project and clean sessions
+echo   codex-session list             - List all sessions with CWD info
 echo.
-echo Restart your terminal to use the new command.
+echo Restart your terminal to use the new commands.
 
 endlocal

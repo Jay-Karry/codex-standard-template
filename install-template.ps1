@@ -24,6 +24,8 @@ Copy-Item -Path "$templateDir\new-project.ps1" -Destination "$workspace\new-proj
 Copy-Item -Path "$templateDir\codex-remove.cmd" -Destination "$workspace\codex-remove.cmd" -Force
 Copy-Item -Path "$templateDir\codex-remove.ps1" -Destination "$workspace\codex-remove.ps1" -Force
 Copy-Item -Path "$templateDir\setup-global-codex-new.cmd" -Destination "$workspace\setup-global-codex-new.cmd" -Force
+Copy-Item -Path "$templateDir\codex-session.cmd" -Destination "$workspace\codex-session.cmd" -Force
+Copy-Item -Path "$templateDir\codex_sessions.py" -Destination "$workspace\codex_sessions.py" -Force
 
 # Copy templates directory
 $templatesSrc = Join-Path $templateDir "templates"
