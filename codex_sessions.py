@@ -29,7 +29,7 @@ def trunc(text, width):
     if not text:
         return ""
     text = str(text)
-    return text[:width-1] + "…" if len(text) > width else text
+    return text[:width] if len(text) > width else text
 
 
 def fmt_policy(val):
@@ -44,6 +44,14 @@ def fmt_policy(val):
             return obj.get("type", "") or obj.get("level", "") or ""
         except Exception:
             return ""
+    return s
+
+
+def clean_path(p):
+    if not p:
+        return ""
+    s = str(p)
+    s = s.replace("\\\\?\\", "").replace("\\?", "").replace("\\\\?\\", "")
     return s
 
 
@@ -157,11 +165,32 @@ def list_threads(filter_date=None):
         sandbox = trunc(fmt_policy(t.get("sandbox_policy", "")), 8)
         approval = trunc(fmt_policy(t.get("approval_mode", "")), 5)
         source = trunc(t.get("source", ""), 7)
-        cwd = trunc(t.get("cwd", ""), 40)
+        cwd = trunc(clean_path(t.get("cwd", "")), 40)
         title = trunc(t.get("title", ""), 50)
         row = fmt.format(idx, dp, tp, sandbox, approval, source, cwd, title)
         print(row)
         idx = idx + 1
+
+
+def show_session_detail(session_id):
+    threads = load_threads_from_db()
+    found = [t for t in threads if t.get("id", "").startswith(session_id)]
+    if not found:
+        print("Session not found: " + session_id)
+        return
+    t = found[0]
+    print("Session Detail")
+    print("=" * 60)
+    print("  ID:       " + t.get("id", ""))
+    print("  Title:    " + (t.get("title", "") or ""))
+    print("  Created:  " + t.get("created_at", ""))
+    print("  Updated:  " + t.get("updated_at", ""))
+    print("  CWD:      " + clean_path(t.get("cwd", "")))
+    print("  Sandbox:  " + fmt_policy(t.get("sandbox_policy", "")))
+    print("  Approval: " + fmt_policy(t.get("approval_mode", "")))
+    print("  Source:   " + (t.get("source", "") or ""))
+    print("  Provider: " + (t.get("provider", "") or ""))
+    print("  Archived: " + str(t.get("archived", False)))
 
 
 def show_help():
@@ -170,6 +199,7 @@ def show_help():
     print()
     print("Usage:")
     print("  codex-session list [--after YYYY-MM-DD]       List sessions with CWD/sandbox/approval info")
+    print("  codex-session info <SESSION_ID>               Show full details of one session")
     print("  codex-session delete SESSION_ID               Delete one session")
     print("  codex-session delete-before YYYY-MM-DD        Delete sessions before date")
     print("  codex-session delete-all                      Delete all sessions (with confirmation)")
@@ -177,6 +207,7 @@ def show_help():
     print("Examples:")
     print("  codex-session list                              # show all sessions")
     print("  codex-session list --after 2026-07-09           # show since July 9")
+    print("  codex-session info 019f40d0                      # full details of one session")
     print("  codex-session delete 019f40d0-a300-79b0-bdf6   # delete one session by ID")
     print("  codex-session delete-before 2026-07-09          # delete sessions before July 9")
     print("  codex-session delete-all                        # delete everything")
@@ -194,6 +225,11 @@ if __name__ == "__main__":
             if idx_arg + 1 < len(sys.argv):
                 filter_date = sys.argv[idx_arg + 1]
         list_threads(filter_date)
+    elif cmd == "info":
+        if len(sys.argv) < 3:
+            print("Usage: codex-session info SESSION_ID")
+            sys.exit(1)
+        show_session_detail(sys.argv[2])
     elif cmd == "delete":
         if len(sys.argv) < 3:
             print("Usage: codex-session delete SESSION_ID")
