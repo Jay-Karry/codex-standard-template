@@ -151,10 +151,10 @@ def list_threads(filter_date=None):
     print("Total sessions: " + str(total))
     print()
 
-    # Column layout — fits standard 80-col terminal
-    fmt = "{:>3}  {:>10}  {:>8}  {:>8}  {:<5}  {:<7}  {:<40}  {}"
-    sep = "-" * 79
-    header = fmt.format("#", "Date", "Time", "Sandbox", "Approval", "Source", "CWD", "Title")
+    # Column layout — compact, CWD widened to 50 for full paths
+    fmt = "{:>3} {:>10} {:>7} {:>6} {:>4} {:>4} {:<50} {}"
+    sep = "-" * 88
+    header = fmt.format("#", "Date", "Time", "Sandbox", "Mode", "From", "CWD", "Title")
     print(header)
     print(sep)
     idx = 1
@@ -162,10 +162,10 @@ def list_threads(filter_date=None):
         ts = t.get("updated_at", "")
         dp = ts[0:10] if len(ts) >= 10 else ts
         tp = ts[11:19] if len(ts) >= 19 else ""
-        sandbox = trunc(fmt_policy(t.get("sandbox_policy", "")), 8)
-        approval = trunc(fmt_policy(t.get("approval_mode", "")), 5)
-        source = trunc(t.get("source", ""), 7)
-        cwd = trunc(clean_path(t.get("cwd", "")), 40)
+        sandbox = trunc(fmt_policy(t.get("sandbox_policy", "")), 6)
+        approval = trunc(fmt_policy(t.get("approval_mode", "")), 4)
+        source = trunc(t.get("source", ""), 4)
+        cwd = trunc(clean_path(t.get("cwd", "")), 50)
         title = trunc(t.get("title", ""), 50)
         row = fmt.format(idx, dp, tp, sandbox, approval, source, cwd, title)
         print(row)
