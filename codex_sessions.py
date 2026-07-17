@@ -164,26 +164,18 @@ def list_threads(filter_date=None):
     total = len(threads)
     print("Total sessions: " + str(total))
     print()
-
-    # Column layout — CWD uses ~ shorthand for home, so 55 chars is plenty
-    fmt = "{:>3} {:>10} {:>7} {:>6} {:>4} {:>4} {:>10} {:<55} {}"
-    sep = "-" * 105
-    header = fmt.format("#", "Date", "Time", "Sandbox", "Mode", "From", "ID", "CWD", "Title")
-    print(header)
-    print(sep)
     idx = 1
     for t in threads:
         ts = t.get("updated_at", "")
         dp = ts[0:10] if len(ts) >= 10 else ts
         tp = ts[11:19] if len(ts) >= 19 else ""
-        tid = trunc(t.get("id", ""), 10)
-        sandbox = trunc(fmt_policy(t.get("sandbox_policy", "")), 6)
-        approval = trunc(fmt_policy(t.get("approval_mode", "")), 4)
-        source = trunc(t.get("source", ""), 4)
-        cwd = trunc(clean_path(t.get("cwd", "")), 55)
-        title = trunc(t.get("title", ""), 50)
-        row = fmt.format(idx, dp, tp, sandbox, approval, source, tid, cwd, title)
-        print(row)
+        tid = t.get("id", "") or ""
+        cwd = clean_path(t.get("cwd", ""))
+        title = (t.get("title", "") or "")[:80]
+        print("  {:>3}  {:>10}  {:>8}  {}".format(idx, dp, tp, tid))
+        print("        CWD:  {}".format(cwd))
+        if title:
+            print("        Title: {}".format(title))
         idx = idx + 1
 
 
