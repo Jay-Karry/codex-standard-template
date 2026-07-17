@@ -166,9 +166,9 @@ def list_threads(filter_date=None):
     print()
 
     # Column layout — CWD uses ~ shorthand for home, so 55 chars is plenty
-    fmt = "{:>3} {:>10} {:>7} {:>6} {:>4} {:>4} {:<55} {}"
-    sep = "-" * 93
-    header = fmt.format("#", "Date", "Time", "Sandbox", "Mode", "From", "CWD", "Title")
+    fmt = "{:>3} {:>10} {:>7} {:>6} {:>4} {:>4} {:>10} {:<55} {}"
+    sep = "-" * 105
+    header = fmt.format("#", "Date", "Time", "Sandbox", "Mode", "From", "ID", "CWD", "Title")
     print(header)
     print(sep)
     idx = 1
@@ -176,12 +176,13 @@ def list_threads(filter_date=None):
         ts = t.get("updated_at", "")
         dp = ts[0:10] if len(ts) >= 10 else ts
         tp = ts[11:19] if len(ts) >= 19 else ""
+        tid = trunc(t.get("id", ""), 10)
         sandbox = trunc(fmt_policy(t.get("sandbox_policy", "")), 6)
         approval = trunc(fmt_policy(t.get("approval_mode", "")), 4)
         source = trunc(t.get("source", ""), 4)
         cwd = trunc(clean_path(t.get("cwd", "")), 55)
         title = trunc(t.get("title", ""), 50)
-        row = fmt.format(idx, dp, tp, sandbox, approval, source, cwd, title)
+        row = fmt.format(idx, dp, tp, sandbox, approval, source, tid, cwd, title)
         print(row)
         idx = idx + 1
 
