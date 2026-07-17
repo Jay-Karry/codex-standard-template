@@ -25,6 +25,9 @@ def ts_to_iso(val):
     return dt.isoformat()
 
 
+USER_HOME = os.environ.get("USERPROFILE", "C:\\Users\\Administrator").lower()
+
+
 def trunc(text, width):
     if not text:
         return ""
@@ -52,9 +55,20 @@ def clean_path(p):
         return ""
     s = str(p)
     s = s.replace("\\\\?\\", "").replace("\\?", "").replace("\\\\?\\", "")
+    # Shorten home directory prefix like Unix ~
+    home = USER_HOME
+    s_lower = s.lower()
+    if s_lower.startswith(home):
+        suffix = s[len(USER_HOME):]
+        s = "~" + suffix
+    elif s_lower.startswith("c:\\users\\"):
+        # also shorten other users or alternate casing
+        parts = s.split("\\", 3)
+        if len(parts) >= 4:
+            s = "~\\" + parts[3] if len(parts) > 3 else s
     return s
-
-
+ 
+ 
 def load_threads_from_db():
     threads = []
     if not os.path.exists(STATE_DB):
@@ -151,9 +165,9 @@ def list_threads(filter_date=None):
     print("Total sessions: " + str(total))
     print()
 
-    # Column layout — compact, CWD widened to 50 for full paths
-    fmt = "{:>3} {:>10} {:>7} {:>6} {:>4} {:>4} {:<50} {}"
-    sep = "-" * 88
+    # Column layout — CWD uses ~ shorthand for home, so 55 chars is plenty
+    fmt = "{:>3} {:>10} {:>7} {:>6} {:>4} {:>4} {:<55} {}"
+    sep = "-" * 93
     header = fmt.format("#", "Date", "Time", "Sandbox", "Mode", "From", "CWD", "Title")
     print(header)
     print(sep)
@@ -165,7 +179,7 @@ def list_threads(filter_date=None):
         sandbox = trunc(fmt_policy(t.get("sandbox_policy", "")), 6)
         approval = trunc(fmt_policy(t.get("approval_mode", "")), 4)
         source = trunc(t.get("source", ""), 4)
-        cwd = trunc(clean_path(t.get("cwd", "")), 50)
+        cwd = trunc(clean_path(t.get("cwd", "")), 55)
         title = trunc(t.get("title", ""), 50)
         row = fmt.format(idx, dp, tp, sandbox, approval, source, cwd, title)
         print(row)
@@ -185,7 +199,7 @@ def show_session_detail(session_id):
     print("  Title:    " + (t.get("title", "") or ""))
     print("  Created:  " + t.get("created_at", ""))
     print("  Updated:  " + t.get("updated_at", ""))
-    print("  CWD:      " + clean_path(t.get("cwd", "")))
+    print("  CWD:      " + clean_path(t.get("cwd", "")) + "  (full path)")
     print("  Sandbox:  " + fmt_policy(t.get("sandbox_policy", "")))
     print("  Approval: " + fmt_policy(t.get("approval_mode", "")))
     print("  Source:   " + (t.get("source", "") or ""))
