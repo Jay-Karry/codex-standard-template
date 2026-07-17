@@ -32,6 +32,21 @@ def trunc(text, width):
     return text[:width-1] + "…" if len(text) > width else text
 
 
+def fmt_policy(val):
+    """Extract a short label from a policy value that may be JSON or plain text."""
+    if not val:
+        return ""
+    s = str(val).strip()
+    if s.startswith("{"):
+        import json as _json
+        try:
+            obj = _json.loads(s)
+            return obj.get("type", "") or obj.get("level", "") or ""
+        except Exception:
+            return ""
+    return s
+
+
 def load_threads_from_db():
     threads = []
     if not os.path.exists(STATE_DB):
@@ -139,8 +154,8 @@ def list_threads(filter_date=None):
         ts = t.get("updated_at", "")
         dp = ts[0:10] if len(ts) >= 10 else ts
         tp = ts[11:19] if len(ts) >= 19 else ""
-        sandbox = trunc(t.get("sandbox_policy", ""), 8)
-        approval = trunc(t.get("approval_mode", ""), 5)
+        sandbox = trunc(fmt_policy(t.get("sandbox_policy", "")), 8)
+        approval = trunc(fmt_policy(t.get("approval_mode", "")), 5)
         source = trunc(t.get("source", ""), 7)
         cwd = trunc(t.get("cwd", ""), 40)
         title = trunc(t.get("title", ""), 50)
