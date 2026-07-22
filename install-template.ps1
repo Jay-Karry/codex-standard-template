@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$WorkspacePath = "$env:USERPROFILE\Workspace",
     [switch]$InstallGlobal
 )
@@ -25,6 +25,8 @@ Copy-Item -Path "$templateDir\codex-remove.cmd" -Destination "$workspace\codex-r
 Copy-Item -Path "$templateDir\codex-remove.ps1" -Destination "$workspace\codex-remove.ps1" -Force
 Copy-Item -Path "$templateDir\setup-global-codex-new.cmd" -Destination "$workspace\setup-global-codex-new.cmd" -Force
 Copy-Item -Path "$templateDir\codex-session.cmd" -Destination "$workspace\codex-session.cmd" -Force
+Copy-Item -Path "$templateDir\codex-project.cmd" -Destination "$workspace\codex-project.cmd" -Force
+Copy-Item -Path "$templateDir\codex-project-helper.ps1" -Destination "$workspace\codex-project-helper.ps1" -Force
 Copy-Item -Path "$templateDir\codex_sessions.py" -Destination "$workspace\codex_sessions.py" -Force
 
 # Copy templates directory

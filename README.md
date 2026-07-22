@@ -1,4 +1,4 @@
-﻿# 🚀 Codex 标准规范模板
+# 🚀 Codex 标准规范模板
 
 > 让 OpenAI Codex 项目开发标准化、一键化 —— 告别散乱的工作目录和重复的手动配置。
 > 本方案适用于 Windows 平台，兼容 Cmd 和 PowerShell。
@@ -79,6 +79,7 @@
 | 快捷创建实验 | `codex-create gateway-life` | 默认 exp 类型，无需指定前缀 |
 | 一键删除项目 | `codex-remove web blog` | 删除项目目录 + 自动清理 Codex 会话 |
 | 会话列表 | `codex-session list` | 列出所有会话，含工作目录、沙箱模式、审批级别 |
+| 项目列表 | `codex-project list` | 列出 Workspace 下所有标准化项目及完整路径 |
 | 删除会话 | `codex-session delete <id>` | 删除指定会话 |
 | 批量清理 | `codex-session delete-before <date>` | 删除指定日期前的会话 |
 | 清空全部 | `codex-session delete-all` | 删除全部会话（需确认） |
@@ -230,6 +231,7 @@ setup-global-codex-new.cmd
 | `codex-create blog` | 快速创建实验项目 |
 | `codex-remove web blog` | 删除项目 + 清理会话 |
 | `codex-session list` | 列出所有会话 |
+| `codex-project list` | 列出所有标准化项目 |
 | `codex-session delete <id>` | 删除指定会话 |
 | `codex-session delete-before <date>` | 批量清理 |
 | `codex-session delete-all` | 清空所有会话 |

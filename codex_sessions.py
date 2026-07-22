@@ -162,6 +162,7 @@ def list_threads(filter_date=None):
     if filter_date:
         threads = [t for t in threads if t.get("updated_at", "")[:10] >= filter_date]
     total = len(threads)
+    print("Current working directory: " + os.getcwd())
     print("Total sessions: " + str(total))
     print()
     idx = 1
@@ -170,7 +171,7 @@ def list_threads(filter_date=None):
         print("      Title:      {}".format(t.get("title", "") or "(untitled)"))
         print("      Created:    {}".format(t.get("created_at", "") or "unknown"))
         print("      Updated:    {}".format(t.get("updated_at", "") or "unknown"))
-        print("      CWD:        {}".format(clean_path(t.get("cwd", "")) or "unknown"))
+        print("      CWD:        {}".format(str(t.get("cwd", "") or "unknown").replace("\\\\?\\", "")))
         print("      Sandbox:    {}".format(fmt_policy(t.get("sandbox_policy", "")) or "unknown"))
         print("      Approval:   {}".format(fmt_policy(t.get("approval_mode", "")) or "unknown"))
         print("      Source:     {}".format(t.get("source", "") or "unknown"))
@@ -202,7 +203,7 @@ def show_session_detail(session_id):
     print("  Title:    " + (t.get("title", "") or ""))
     print("  Created:  " + t.get("created_at", ""))
     print("  Updated:  " + t.get("updated_at", ""))
-    print("  CWD:      " + clean_path(t.get("cwd", "")))
+    print("  CWD:      " + str(t.get("cwd", "") or "").replace("\\\\?\\", ""))
     print("  Sandbox:  " + fmt_policy(t.get("sandbox_policy", "")))
     print("  Approval: " + fmt_policy(t.get("approval_mode", "")))
     print("  Source:   " + (t.get("source", "") or ""))
