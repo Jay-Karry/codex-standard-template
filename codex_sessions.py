@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Codex Session Manager — List, filter, and delete Codex sessions."""
 
 import json
@@ -166,16 +166,26 @@ def list_threads(filter_date=None):
     print()
     idx = 1
     for t in threads:
-        ts = t.get("updated_at", "")
-        dp = ts[0:10] if len(ts) >= 10 else ts
-        tp = ts[11:19] if len(ts) >= 19 else ""
-        tid = t.get("id", "") or ""
-        cwd = clean_path(t.get("cwd", ""))
-        title = (t.get("title", "") or "")[:80]
-        print("  {:>3}  {:>10}  {:>8}  {}".format(idx, dp, tp, tid))
-        print("        CWD:  {}".format(cwd))
-        if title:
-            print("        Title: {}".format(title))
+        print("  [{}] {}".format(idx, t.get("id", "") or ""))
+        print("      Title:      {}".format(t.get("title", "") or "(untitled)"))
+        print("      Created:    {}".format(t.get("created_at", "") or "unknown"))
+        print("      Updated:    {}".format(t.get("updated_at", "") or "unknown"))
+        print("      CWD:        {}".format(clean_path(t.get("cwd", "")) or "unknown"))
+        print("      Sandbox:    {}".format(fmt_policy(t.get("sandbox_policy", "")) or "unknown"))
+        print("      Approval:   {}".format(fmt_policy(t.get("approval_mode", "")) or "unknown"))
+        print("      Source:     {}".format(t.get("source", "") or "unknown"))
+        print("      Provider:   {}".format(t.get("provider", "") or "unknown"))
+        if t.get("model"):
+            print("      Model:      {}".format(t["model"]))
+        if t.get("reasoning_effort"):
+            print("      Reasoning:  {}".format(t["reasoning_effort"]))
+        if t.get("git_branch"):
+            print("      Git branch: {}".format(t["git_branch"]))
+        if t.get("git_origin_url"):
+            print("      Git remote: {}".format(t["git_origin_url"]))
+        if t.get("tokens_used"):
+            print("      Tokens:     {}".format(t["tokens_used"]))
+        print()
         idx = idx + 1
 
 
@@ -192,12 +202,17 @@ def show_session_detail(session_id):
     print("  Title:    " + (t.get("title", "") or ""))
     print("  Created:  " + t.get("created_at", ""))
     print("  Updated:  " + t.get("updated_at", ""))
-    print("  CWD:      " + clean_path(t.get("cwd", "")) + "  (full path)")
+    print("  CWD:      " + clean_path(t.get("cwd", "")))
     print("  Sandbox:  " + fmt_policy(t.get("sandbox_policy", "")))
     print("  Approval: " + fmt_policy(t.get("approval_mode", "")))
     print("  Source:   " + (t.get("source", "") or ""))
     print("  Provider: " + (t.get("provider", "") or ""))
     print("  Archived: " + str(t.get("archived", False)))
+    print("  Model:    " + (t.get("model", "") or ""))
+    print("  Reasoning:" + (t.get("reasoning_effort", "") or ""))
+    print("  Git branch: " + (t.get("git_branch", "") or ""))
+    print("  Git remote: " + (t.get("git_origin_url", "") or ""))
+    print("  Tokens:   " + str(t.get("tokens_used", "") or ""))
 
 
 def show_help():
